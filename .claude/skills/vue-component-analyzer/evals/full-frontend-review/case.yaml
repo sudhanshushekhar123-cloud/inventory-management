@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: full-frontend-review
+expected_outcome: |
+  A ranked, verified review of all Vue components in client/src covering correctness issues
+  found along the way (the unregistered PurchaseOrderModal, Reports.vue bypassing api.js),
+  performance (derived data recomputed in templates, index keys) and reuse (copied modal
+  shells and CSS, helpers like formatDate defined in many files), each with file:line, a
+  suggested change and effort, ending with an offer to apply chosen items. No files changed.
