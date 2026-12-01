@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,7 +113,11 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submittedOrders: 'Submitted Orders',
+    noSubmittedOrders: 'No restocking orders have been submitted yet.',
     table: {
+      leadTime: 'Lead Time',
+      submittedDate: 'Submitted',
       orderNumber: 'Order Number',
       orderId: 'Order ID',
       orderDate: 'Order Date',
@@ -206,7 +211,49 @@ export default {
     backordered: 'Backordered',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
-    adequate: 'Adequate'
+    adequate: 'Adequate',
+    submitted: 'Submitted'
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Recommend restock quantities based on demand forecasts within a budget',
+    budgetLabel: 'Restocking Budget',
+    budgetMin: 'Min',
+    budgetMax: 'Max',
+    stats: {
+      budget: 'Budget',
+      recommendedTotal: 'Recommended Total',
+      remainingBudget: 'Remaining Budget',
+      itemsToRestock: 'Items to Restock'
+    },
+    table: {
+      item: 'Item',
+      sku: 'SKU',
+      trend: 'Trend',
+      forecastQty: 'Forecast Qty',
+      recommendedQty: 'Recommended Qty',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time'
+    },
+    recommendations: 'Recommendations',
+    partialQty: 'Below forecast quantity (limited by budget)',
+    placeOrder: 'Place Order',
+    placing: 'Placing Order...',
+    successTitle: 'Restocking order submitted',
+    successBody: 'Order {id} has been submitted.',
+    orderId: 'Order ID',
+    total: 'Total',
+    leadTime: 'Lead Time',
+    expectedDelivery: 'Expected Delivery',
+    viewInOrders: 'View in Orders',
+    emptyState: 'No items can be restocked at this budget. Increase the budget to see recommendations.',
+    filterNote: 'This page ignores the Location, Category, Status and Period filters because forecast items have no warehouse or category.',
+    loadErrorPrefix: 'Failed to load recommendations: ',
+    orderErrorPrefix: 'Failed to place order: ',
+    days: '{count} days'
   },
 
   // Trends
