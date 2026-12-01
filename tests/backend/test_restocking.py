@@ -117,6 +117,12 @@ class TestRestockingRecommendations:
         response = client.get("/api/restocking/recommendations?budget=-1")
         assert response.status_code == 422
 
+    @pytest.mark.parametrize("budget", ["inf", "nan", "1e308", "10000001"])
+    def test_non_finite_or_huge_budget_rejected(self, client, budget):
+        """Test that infinite, NaN or very large budgets fail validation instead of erroring."""
+        response = client.get(f"/api/restocking/recommendations?budget={budget}")
+        assert response.status_code == 422
+
     def test_missing_budget_rejected(self, client):
         """Test that the budget parameter is required."""
         response = client.get("/api/restocking/recommendations")
@@ -223,6 +229,23 @@ class TestRestockingOrders:
         assert response.status_code == 400
         assert message in response.json()["detail"].lower()
 
+        assert client.get("/api/restocking-orders").json() == []
+
+    @pytest.mark.parametrize(
+        "budget, message",
+        [("NaN", "finite"), ("Infinity", "finite"), ("1e308", "cannot exceed")],
+    )
+    def test_order_non_finite_or_huge_budget_rejected(self, client, budget, message):
+        """Test that NaN, Infinity or very large order budgets return 400, not a 500."""
+        # Sent as raw text: NaN and Infinity are not valid JSON, so json= cannot encode them
+        body = '{"budget": %s, "items": [{"item_sku": "WDG-001", "quantity": 1}]}' % budget
+        response = client.post(
+            "/api/restocking-orders",
+            content=body,
+            headers={"Content-Type": "application/json"},
+        )
+        assert response.status_code == 400
+        assert message in response.json()["detail"].lower()
         assert client.get("/api/restocking-orders").json() == []
 
     def test_malformed_order_body_rejected(self, client):

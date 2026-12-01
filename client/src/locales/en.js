@@ -115,6 +115,7 @@ export default {
     quantity: 'Qty',
     submittedOrders: 'Submitted Orders',
     noSubmittedOrders: 'No restocking orders have been submitted yet.',
+    submittedLoadError: 'Failed to load submitted orders: ',
     table: {
       leadTime: 'Lead Time',
       submittedDate: 'Submitted',

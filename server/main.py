@@ -1,3 +1,5 @@
+import math
+import threading
 from datetime import datetime, timedelta
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -143,7 +145,14 @@ class RestockingOrderItem(BaseModel):
     item_sku: str
     quantity: int
 
+# Upper bound for any restocking budget (USD). It keeps cent conversion well inside
+# integer range; without it a value such as 1e308 overflows and returns a 500.
+MAX_RESTOCKING_BUDGET = 10_000_000
+
 class CreateRestockingOrderRequest(BaseModel):
+    # Range is checked in the route, not with Field(allow_inf_nan=False): FastAPI's
+    # default 422 response echoes the rejected input, and NaN/Infinity cannot be
+    # written as JSON, so that path turns into a 500.
     budget: float
     items: List[RestockingOrderItem]
 
@@ -173,6 +182,8 @@ def to_cents(amount: float) -> int:
 
 def from_cents(cents: int) -> float:
     return round(cents / 100, 2)
+
+restocking_orders_lock = threading.Lock()
 
 # Lower rank is restocked first: growing demand is the most urgent to cover.
 TREND_PRIORITY = {'increasing': 0, 'stable': 1, 'decreasing': 2}
@@ -285,7 +296,9 @@ def get_backlog():
     return result
 
 @app.get("/api/restocking/recommendations", response_model=RestockingPlan)
-def get_restocking_recommendations(budget: float = Query(..., ge=0)):
+def get_restocking_recommendations(
+    budget: float = Query(..., ge=0, le=MAX_RESTOCKING_BUDGET, allow_inf_nan=False)
+):
     """Recommend demand-forecast items to restock within the given budget (USD)"""
     return build_restocking_plan(budget)
 
@@ -297,8 +310,13 @@ def get_restocking_orders():
 @app.post("/api/restocking-orders", response_model=RestockingOrder, status_code=201)
 def create_restocking_order(request: CreateRestockingOrderRequest):
     """Submit a restocking order. Prices and lead times come from server data, not the client."""
+    # isfinite first: NaN compares false with everything, so it would pass the range checks
+    if not math.isfinite(request.budget):
+        raise HTTPException(status_code=400, detail="Budget must be a finite number")
     if request.budget < 0:
         raise HTTPException(status_code=400, detail="Budget cannot be negative")
+    if request.budget > MAX_RESTOCKING_BUDGET:
+        raise HTTPException(status_code=400, detail=f"Budget cannot exceed {MAX_RESTOCKING_BUDGET}")
     if not request.items:
         raise HTTPException(status_code=400, detail="Order must contain at least one item")
 
@@ -332,6 +350,8 @@ def create_restocking_order(request: CreateRestockingOrderRequest):
             'lead_time_days': forecast['lead_time_days'],
         })
 
+    # The budget comes from the client, so this check catches mismatches between the
+    # submitted items and the budget the user chose; it is not a spending control.
     if total_cents > to_cents(request.budget):
         raise HTTPException(
             status_code=400,
@@ -341,17 +361,20 @@ def create_restocking_order(request: CreateRestockingOrderRequest):
     # The whole order arrives together, so it waits for its slowest item.
     lead_time_days = max(line['lead_time_days'] for line in lines)
     created_at = datetime.now().replace(microsecond=0)
-    order = {
-        'id': f"RST-{len(restocking_orders) + 1:04d}",
-        'created_at': created_at.isoformat(),
-        'items': lines,
-        'total_cost': from_cents(total_cents),
-        'budget': round(request.budget, 2),
-        'lead_time_days': lead_time_days,
-        'expected_delivery': (created_at + timedelta(days=lead_time_days)).isoformat(),
-        'status': 'Submitted',
-    }
-    restocking_orders.append(order)
+    # FastAPI runs sync routes in a thread pool, so two requests can arrive together.
+    # Picking the next id and appending must happen as one step or both get the same id.
+    with restocking_orders_lock:
+        order = {
+            'id': f"RST-{len(restocking_orders) + 1:04d}",
+            'created_at': created_at.isoformat(),
+            'items': lines,
+            'total_cost': from_cents(total_cents),
+            'budget': round(request.budget, 2),
+            'lead_time_days': lead_time_days,
+            'expected_delivery': (created_at + timedelta(days=lead_time_days)).isoformat(),
+            'status': 'Submitted',
+        }
+        restocking_orders.append(order)
     return order
 
 @app.get("/api/dashboard/summary")

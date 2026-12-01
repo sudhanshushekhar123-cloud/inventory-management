@@ -115,6 +115,7 @@ export default {
     quantity: '数量',
     submittedOrders: '発注済み注文',
     noSubmittedOrders: '発注済みの補充注文はまだありません。',
+    submittedLoadError: '発注済み注文を読み込めませんでした: ',
     table: {
       leadTime: 'リードタイム',
       submittedDate: '発注日',

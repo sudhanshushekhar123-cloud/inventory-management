@@ -18,6 +18,7 @@
         :min="BUDGET_MIN"
         :max="BUDGET_MAX"
         step="500"
+        :disabled="submitting"
       />
       <div class="budget-scale">
         <span>{{ t('restocking.budgetMin') }}: {{ formatCurrency(BUDGET_MIN, currentCurrency) }}</span>
@@ -136,6 +137,9 @@ import { useI18n } from '../composables/useI18n'
 import { formatCurrency, formatCurrencyWithDecimals } from '../utils/currency'
 
 const BUDGET_MIN = 0
+// Full 30-day forecast for all items costs about $101,000 (see demand_forecasts.json),
+// rounded up to the next $5,000 so the top of the slider always covers every item.
+// Raise this if forecast quantities or unit costs grow.
 const BUDGET_MAX = 105000
 const DEBOUNCE_MS = 250
 
@@ -157,10 +161,17 @@ export default {
     const items = computed(() => (recommendations.value ? recommendations.value.items : []))
 
     // Block ordering while recommendations are stale (loading or debounce pending) so the
-    // submitted items always match what the user sees
+    // submitted items always match what the user sees. Also block a second click after a
+    // successful order; moving the slider clears placedOrder and allows a new order.
     const canPlaceOrder = computed(() =>
-      items.value.length > 0 && !loading.value && !submitting.value && !error.value
+      items.value.length > 0 && !loading.value && !submitting.value && !error.value && !placedOrder.value
     )
+
+    // Prefer the server's explanation (FastAPI's `detail`) over Axios's generic message
+    const errorText = (err) => {
+      const detail = err.response && err.response.data && err.response.data.detail
+      return typeof detail === 'string' ? detail : (err.message || '')
+    }
 
     // Highlight rows where the budget forced a quantity below the forecast
     const isPartial = (item) => item.recommended_quantity < item.forecasted_demand
@@ -190,7 +201,7 @@ export default {
         recommendations.value = data
       } catch (err) {
         if (requestId !== requestCounter) return
-        error.value = t('restocking.loadErrorPrefix') + (err.message || '')
+        error.value = t('restocking.loadErrorPrefix') + errorText(err)
         console.error('Failed to load recommendations:', err)
       } finally {
         // Only the latest request clears the flag; an older one finishing must not
@@ -202,6 +213,10 @@ export default {
     // Debounce: wait until the slider stops moving before hitting the API.
     // Loading is set immediately so the order button is disabled during the wait.
     watch(budget, () => {
+      // Invalidate any in-flight request now, not when the debounced request starts:
+      // otherwise an older response landing inside the debounce window would show the
+      // previous budget's plan and re-enable Place Order.
+      requestCounter++
       loading.value = true
       placedOrder.value = null
       submitError.value = null
@@ -224,8 +239,7 @@ export default {
           }))
         })
       } catch (err) {
-        const detail = err.response && err.response.data && err.response.data.detail
-        submitError.value = t('restocking.orderErrorPrefix') + (typeof detail === 'string' ? detail : err.message)
+        submitError.value = t('restocking.orderErrorPrefix') + errorText(err)
         console.error('Failed to place order:', err)
       } finally {
         submitting.value = false
