@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: modal-duplication
+expected_outcome: |
+  A quantified account of what the modal components share (overlay, container, header,
+  close button, footer, secondary button CSS; close() and formatDate() functions), which
+  files contain each copy, how the modals differ, and a consolidation plan built around a
+  shared base modal component with slots plus moving shared helpers and styles, with an
+  order of work. No files changed.

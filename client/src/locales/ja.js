@@ -6,6 +6,8 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
+    reports: 'レポート',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -112,7 +114,12 @@ export default {
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    submittedOrders: '発注済み注文',
+    noSubmittedOrders: '発注済みの補充注文はまだありません。',
+    submittedLoadError: '発注済み注文を読み込めませんでした: ',
     table: {
+      leadTime: 'リードタイム',
+      submittedDate: '発注日',
       orderNumber: '注文番号',
       orderId: '注文ID',
       orderDate: '注文日',
@@ -206,7 +213,49 @@ export default {
     backordered: 'バックオーダー',
     inStock: '在庫あり',
     lowStock: '在庫僅少',
-    adequate: '適量'
+    adequate: '適量',
+    submitted: '発注済み'
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '需要予測に基づき、予算内での補充数量を提案します',
+    budgetLabel: '補充予算',
+    budgetMin: '最小',
+    budgetMax: '最大',
+    stats: {
+      budget: '予算',
+      recommendedTotal: '推奨発注額',
+      remainingBudget: '残予算',
+      itemsToRestock: '補充対象品目'
+    },
+    table: {
+      item: '品目',
+      sku: 'SKU',
+      trend: '傾向',
+      forecastQty: '予測数量',
+      recommendedQty: '推奨数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム'
+    },
+    recommendations: '推奨補充品目',
+    partialQty: '予測数量を下回っています(予算の制約による)',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    successTitle: '補充注文を送信しました',
+    successBody: '注文 {id} を送信しました。',
+    orderId: '注文ID',
+    total: '合計金額',
+    leadTime: 'リードタイム',
+    expectedDelivery: '納品予定日',
+    viewInOrders: '注文一覧で確認',
+    emptyState: 'この予算では補充できる品目がありません。予算を増やしてください。',
+    filterNote: '予測対象の品目には倉庫やカテゴリがないため、このページでは拠点・カテゴリ・ステータス・期間のフィルターは適用されません。',
+    loadErrorPrefix: '推奨内容の読み込みに失敗しました: ',
+    orderErrorPrefix: '発注に失敗しました: ',
+    days: '{count}日'
   },
 
   // Trends
@@ -302,6 +351,39 @@ export default {
     dueDate: '期限',
     addTask: 'タスクを追加',
     noTasks: 'タスクがありません。上記からタスクを追加してください！'
+  },
+
+  // Reports
+  reports: {
+    title: '業績レポート',
+    description: '四半期ごとの業績指標と月次トレンドを確認できます',
+    loading: 'レポートを読み込み中...',
+    loadErrorPrefix: 'レポートの読み込みに失敗しました: ',
+    noOrders: '現在のフィルター条件に一致する注文はありません',
+    notAvailable: '該当なし',
+    sections: {
+      quarterly: '四半期業績',
+      monthlyTrend: '月次売上トレンド',
+      monthOverMonth: '前月比分析'
+    },
+    table: {
+      quarter: '四半期',
+      totalOrders: '総注文数',
+      totalRevenue: '総売上',
+      avgOrderValue: '平均注文金額',
+      fulfillmentRate: '出荷完了率',
+      month: '月',
+      orders: '注文数',
+      revenue: '売上',
+      change: '増減額',
+      growthRate: '成長率'
+    },
+    stats: {
+      totalRevenue: '総売上',
+      avgMonthlyRevenue: '月平均売上',
+      totalOrders: '総注文数',
+      bestQuarter: '最高業績の四半期'
+    }
   },
 
   // Language

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: dashboard-extraction
+expected_outcome: |
+  A focused review of client/src/views/Dashboard.vue: its size against the project limits,
+  concrete extraction candidates (named child components and composables, with what moves
+  into each), render-performance issues grounded in the actual code with file:line, and the
+  PurchaseOrderModal tag that is used but never imported. Helpers it shares with other files
+  are noted as reuse opportunities. No files changed.
